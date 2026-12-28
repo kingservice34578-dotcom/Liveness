@@ -11,6 +11,7 @@ const port = Number(process.env.PORT || 4000);
 app.use(helmet());
 app.use(cors({ origin: false }));
 app.use(express.json({ limit: "32kb" }));
+app.use(express.static("public"));
 
 const plans = [
   { code: "WEEKLY", name: "7 days", days: 7, pricePkr: 1500 },
@@ -55,10 +56,10 @@ app.post("/api/admin/clients", requireAdmin, async (req, res, next) => {
         name: name.trim(),
         clientCode: clientCode.trim(),
         subscriptions: {
-          create: { planCode: plan.code, pricePkr: plan.pricePkr, status: "PENDING" }
+          create: { planCode: plan.code, pricePkr: plan.pricePkr, status: "PENDING", payments: { create: { amountPkr: plan.pricePkr, status: "PENDING" } } }
         }
       },
-      include: { subscriptions: true }
+      include: { subscriptions: { include: { payments: true } } }
     });
     res.status(201).json({ client, message: "Client created. Confirm payment before activation." });
   } catch (error) {
