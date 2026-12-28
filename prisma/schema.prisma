@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+model Client {
+  id             String         @id @default(cuid())
+  clientCode     String         @unique
+  name           String
+  email          String?
+  phone          String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  subscriptions  Subscription[]
+  captureSessions CaptureSession[]
+}
+
+model Subscription {
+  id          String             @id @default(cuid())
+  clientId    String
+  planCode    String
+  pricePkr    Int
+  startsAt    DateTime?
+  expiresAt   DateTime?
+  status      SubscriptionStatus @default(PENDING)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  client      Client             @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  payments    Payment[]
+
+  @@index([clientId, status])
+  @@index([expiresAt])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  subscriptionId String
+  amountPkr      Int
+  status         PaymentStatus @default(PENDING)
+  reference      String?
+  confirmedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+}
+
+model CaptureSession {
+  id          String   @id @default(cuid())
+  clientId    String
+  tokenHash   String   @unique
+  expiresAt   DateTime
+  consentedAt DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
