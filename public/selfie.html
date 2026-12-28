@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Client Selfie Capture</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial;background:#080d18;color:#e8eef9}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#173252,#080d18 60%)}main{max-width:760px;margin:auto;padding:30px 18px}.card{background:#111b2b;border:1px solid #2a3c55;border-radius:18px;padding:22px;margin:18px 0}h1{font-size:27px;margin:0 0 8px}.muted{color:#a4b4ca;line-height:1.55}video,canvas,img{width:100%;max-height:480px;object-fit:contain;background:#050a12;border-radius:12px}button{border:0;border-radius:10px;padding:12px 17px;background:#2563eb;color:white;font:inherit;font-weight:650;cursor:pointer}button.alt{background:#2a3a52}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0}.check input{margin-top:5px}.hidden{display:none}.warn{border-left:3px solid #d5a33e;padding:10px 13px;background:#352b19;color:#f4dfb1;border-radius:7px;font-size:13px;line-height:1.5}.status{margin-top:12px;color:#a8f3d9;min-height:22px}footer{font-size:12px;color:#8294ad;text-align:center;padding:10px}
+</style></head><body><main>
+<header><h1>Client Selfie Capture</h1><p class="muted">Take a photograph using your own device. Your camera is accessed only after you give permission.</p></header>
+<section class="card">
+<div class="warn"><strong>Important:</strong> This page is for independent photo collection only. It does not connect to, submit images to, or replace any BLS, embassy, government, or other identity/liveness verification process. Complete official verification yourself through the official provider.</div>
+<label class="check"><input id="consent" type="checkbox"><span>I understand this is an independent selfie/photo capture. I agree to use my camera and save the resulting photo on this device. I understand this page does not upload or send my photo to anyone.</span></label>
+<div class="row"><button id="start" disabled>Allow camera & start</button><button id="stop" class="alt" disabled>Stop camera</button></div>
+<p class="muted">Your browser will ask for camera permission. Use a well-lit place and keep your face within the frame.</p>
+<video id="video" autoplay playsinline muted class="hidden"></video>
+<div class="row"><button id="capture" disabled>Take selfie</button></div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+</section>
+<section id="result" class="card hidden"><h2>Photo preview</h2><img id="preview" alt="Your captured selfie preview"><div class="row"><button id="save">Download photo to this device</button><button id="retake" class="alt">Retake</button></div><p class="muted">The photo remains in this browser page until you close it. Download it only if you want to keep a local copy.</p></section>
+<footer>Privacy-first capture · No server upload · No remote camera access</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let stream=null,photoUrl=null;
+function status(t){$("status").textContent=t}
+$("consent").addEventListener("change",()=>{$("start").disabled=!$("consent").checked});
+$("start").onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error("Camera access requires HTTPS or localhost and a supported browser.");stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});$("video").srcObject=stream;$("video").classList.remove("hidden");$("capture").disabled=false;$("stop").disabled=false;$("start").disabled=true;status("Camera is active on this device.");}catch(e){status(e.name==="NotAllowedError"?"Camera permission was denied. Allow camera access in your browser settings and try again.":e.message)}};
+function stop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("video").srcObject=null;$("video").classList.add("hidden");$("capture").disabled=true;$("stop").disabled=true;$("start").disabled=!$("consent").checked}
+$("stop").onclick=()=>{stop();status("Camera stopped.")};
+$("capture").onclick=()=>{const v=$("video");if(!v.videoWidth){status("Camera is not ready yet. Please wait a moment.");return}const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);c.toBlob(blob=>{if(!blob){status("Could not create photo. Please try again.");return}if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(blob);$("preview").src=photoUrl;$("result").classList.remove("hidden");stop();status("Photo captured. It has not been uploaded or sent.");}, "image/jpeg",.92)};
+$("save").onclick=()=>{if(!photoUrl)return;const a=document.createElement("a");a.href=photoUrl;a.download="selfie-"+new Date().toISOString().replace(/[:.]/g,"-")+".jpg";document.body.appendChild(a);a.click();a.remove();status("Download requested by your browser.")};
+$("retake").onclick=()=>{$("result").classList.add("hidden");$("preview").removeAttribute("src");if(photoUrl){URL.revokeObjectURL(photoUrl);photoUrl=null}status("Ready to take another photo.");$("start").disabled=!$("consent").checked};
+window.addEventListener("pagehide",()=>{stop();if(photoUrl)URL.revokeObjectURL(photoUrl)});
+</script></body></html>
