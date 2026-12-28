@@ -5,8 +5,13 @@ A consent-based client selfie collection and subscription-management starter pro
 ## Important scope
 This project can collect a selfie directly from the client, with their informed consent, for an independent workflow. It does **not** connect to, impersonate, automate, relay camera input into, or bypass BLS or any other third-party identity/liveness verification system. Applicants must complete official identity checks themselves using the official provider's approved process.
 
+## Current phase
+- A responsive admin dashboard is available at `/admin.html` when the API server is running.
+- Admin can create a client with a unique client ID, select a subscription, and create a pending payment record.
+- Admin can manually confirm a payment; confirmation activates the subscription and sets its expiry.
+
 ## Planned modules
-- Admin portal for client records and subscription status
+- Hardened admin authentication and audit logging
 - Manual payment confirmation
 - Client-owned browser camera capture with explicit consent
 - Time-limited capture links
