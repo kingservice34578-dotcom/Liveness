@@ -1,35 +1,27 @@
 # Liveness Client Portal
 
-A consent-based client selfie collection and subscription-management starter project.
+A local-first, consent-based client photo capture and subscription-management application.
 
-## Important scope
-This project can collect a selfie directly from the client, with their informed consent, for an independent workflow. It does **not** connect to, impersonate, automate, relay camera input into, or bypass BLS or any other third-party identity/liveness verification system. Applicants must complete official identity checks themselves using the official provider's approved process.
+## Scope and privacy
+The client selfie page only opens the camera on the client's own device after explicit permission and lets the client download their own photo. It does not upload or remotely stream camera data. This application does not connect to, automate, impersonate, relay camera input into, or bypass BLS or any other third-party identity/liveness verification process. Applicants must complete official checks themselves.
 
-## Current phase
-- A responsive admin dashboard is available at `/admin.html` when the API server is running.
-- Admin can create a client with a unique client ID, select a subscription, and create a pending payment record.
-- Admin can manually confirm a payment; confirmation activates the subscription and sets its expiry.
+## Run on Windows (no PostgreSQL required)
+1. Install Node.js 20 or newer from https://nodejs.org/en/download/.
+2. Extract this repository ZIP to a folder on your PC.
+3. Double-click `setup-windows.bat` once and wait for it to finish.
+4. Double-click `start-windows.bat` whenever you want to run the app.
+5. Open http://localhost:4000/admin.html.
+6. Copy the admin token shown by the setup script and paste it into the Admin API token box.
+7. Open http://localhost:4000/selfie.html to test the separate local selfie page.
 
-## Planned modules
-- Hardened admin authentication and audit logging
-- Manual payment confirmation
-- Client-owned browser camera capture with explicit consent
-- Time-limited capture links
-- API + PostgreSQL/Prisma backend
-- Optional Android companion app in a later phase
+The app uses a local SQLite database file at `prisma/dev.db`. Keep the `.env` file private. Do not upload it to GitHub or share the admin token.
 
-## Subscription plans
-- 7 days — PKR 1,500
-- 30 days — PKR 3,000
-- 365 days — PKR 10,000
+## Admin workflow
+- Enter a client name and unique client ID.
+- Choose 7 days (PKR 1,500), 1 month (PKR 3,000), or 1 year (PKR 10,000).
+- The app creates a pending payment record.
+- Contact for payment via WhatsApp: https://wa.me/923375878890.
+- Confirm payment manually only after verifying that the money was received. Confirmation activates the subscription.
 
-Payments are confirmed manually by an administrator. Opening WhatsApp never activates a subscription automatically.
-
-## Local setup
-1. Install Node.js 20+ and PostgreSQL.
-2. Copy `.env.example` to `.env` and set a strong `ADMIN_TOKEN` and database URL.
-3. Run `npm install`.
-4. Run `npm run db:generate` and `npm run db:push`.
-5. Run `npm run dev`.
-
-This is an early scaffold, not production-ready. Before public deployment, add hardened admin authentication, rate limiting, audit logs, secure upload storage, retention/deletion controls, HTTPS, backups, and security testing.
+## Current limitations
+This is a local development version, not production-ready. It is accessible only on the computer running it. The selfie page does not upload or share photos, and there are no remote client invitation links yet. Before public deployment, add hardened authentication, rate limiting, audit logs, secure storage and retention/deletion controls, HTTPS, backups, and security testing. Do not use this application as a substitute for official identity or liveness verification.
